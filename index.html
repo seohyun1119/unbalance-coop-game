@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>언발란스 | 둘이 같이 코코넛을 지키는 협동 서핑 게임</title>
+<meta name="description" content="연인 둘이 각자의 폰을 기울여 코코넛을 떨어뜨리지 않고 하와이 바다를 서핑하는 모바일 협동 게임, 언발란스.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+
+<!--
+  언발란스 홈페이지 초안 (정적 단일 페이지: index.html + hero.jpg)
+  - 두 파일을 같은 폴더에 두고 index.html을 브라우저로 열면 바로 동작합니다.
+  - 아직 받지 못한 내용은 {{A}} ~ {{O}} 로 비워두었습니다. 값은 아래 <script>의 SLOTS 에 넣으면 됩니다.
+
+  {{A}} 게임 접속 주소 (URL)                 지원 환경 화면의 [게임 열기] 버튼
+  {{B}} 접속용 QR 코드 이미지 (경로 또는 URL)   지원 환경 화면
+  {{C}} SNS 주소 (URL)                         푸터
+  {{D}} 문의 이메일 주소                         푸터
+  {{E}} 플레이어 1 역할 이름                     역할 분담 화면
+  {{F}} 플레이어 1 역할 설명                     역할 분담 화면
+  {{G}} 플레이어 2 역할 이름                     역할 분담 화면
+  {{H}} 플레이어 2 역할 설명                     역할 분담 화면
+  {{I}} 플레이어 1 폰 화면 이미지                 역할 분담 화면
+  {{J}} 플레이어 2 폰 화면 이미지                 역할 분담 화면
+  {{K}} 한 판 시간 표기                          게임 소개 화면 정보 카드
+  {{L}} 팀 한 줄 소개                            푸터
+  {{M}} 팀(저작권자) 이름                        푸터
+  {{N}} 코코넛 낙하 장면 이미지                   핵심 장치 화면
+  {{O}} 스토리보드 컷 4 이미지(낙하와 기록)         스토리보드 화면
+-->
+
+<style>
+:root{
+  --ink:#4a2c1a;
+  --coral:#ff8a7a;
+  --peach:#ffb88a;
+  --sun:#ffd98a;
+  --sand:#fff4dc;
+  --cream:#fffaf0;
+  --sea:#38c0ea;
+  --sea-deep:#1c8fb5;
+  --sea-pale:#d9f4fc;
+  --palm:#3f9b4b;
+  --coco:#7a4b2a;
+  --jelly:#b9a3ee;
+  --radius:22px;
+  --gnb-h:72px;
+  --shadow:0 5px 0 var(--ink);
+  --font-title:'Jua','Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--gnb-h);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-body);font-size:17px;line-height:1.65;color:var(--ink);background:var(--cream)}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--font-title);font-weight:400;line-height:1.25;margin:0}
+p{margin:0}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+section{position:relative}
+.sec{padding:80px 0 96px}
+.sec__head{text-align:center;margin-bottom:48px}
+.sec__head h2{font-size:clamp(28px,4vw,40px)}
+.sec__head p{margin-top:12px;font-size:18px;opacity:.85}
+.tag{display:inline-block;padding:4px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--sun);font-family:var(--font-title);font-size:15px;box-shadow:0 3px 0 var(--ink);margin-bottom:14px}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border:3px solid var(--ink);border-radius:999px;background:var(--coral);color:#fff;font-family:var(--font-title);font-size:19px;text-decoration:none;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s;-webkit-text-stroke:0}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn--sub{background:#fff;color:var(--ink)}
+.btn--sea{background:var(--sea);color:#fff}
+.btn--sm{min-height:42px;padding:0 20px;font-size:16px;box-shadow:0 4px 0 var(--ink)}
+.btn:focus-visible,.pad:focus-visible,.burger:focus-visible,a:focus-visible{outline:4px solid var(--sea-deep);outline-offset:3px}
+
+/* 비어 있는 내용 표시 */
+.ph{display:inline-block;padding:0 8px;border:2px dashed #c9593f;border-radius:8px;background:#fff0c9;color:#a23a22;font-family:var(--font-body);font-weight:700;letter-spacing:.5px;font-size:.88em;line-height:1.5;vertical-align:baseline}
+.imgslot{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;min-height:120px;border:3px dashed #c9593f;border-radius:var(--radius);background:#fff0c9;color:#a23a22;text-align:center;font-size:14px;padding:12px}
+.imgslot .ph{border:0;background:none;font-size:20px;font-weight:700}
+.imgslot img{width:100%;border-radius:calc(var(--radius) - 6px)}
+
+/* 상단 메뉴 */
+.gnb{position:fixed;inset:0 0 auto 0;z-index:50;height:var(--gnb-h);background:rgba(255,250,240,.96);border-bottom:3px solid var(--ink);backdrop-filter:blur(6px)}
+.gnb__in{display:flex;align-items:center;gap:24px;height:100%;width:min(1120px,100% - 32px);margin-inline:auto}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+.logo__coco{font-size:28px;display:inline-block;transform:rotate(-14deg)}
+.logo__txt{font-family:var(--font-title);font-size:30px;color:var(--sun);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;letter-spacing:1px}
+.menu{display:flex;gap:6px}
+.menu a{padding:8px 14px;border-radius:999px;text-decoration:none;font-family:var(--font-title);font-size:17px;transition:background .15s}
+.menu a:hover{background:var(--sun)}
+.burger{display:none;width:46px;height:46px;border:3px solid var(--ink);border-radius:14px;background:#fff;cursor:pointer;padding:0;position:relative}
+.burger span{position:absolute;left:10px;right:10px;height:3px;background:var(--ink);border-radius:3px;transition:.2s}
+.burger span:nth-child(1){top:12px}.burger span:nth-child(2){top:20px}.burger span:nth-child(3){top:28px}
+.gnb.open .burger span:nth-child(1){top:20px;transform:rotate(45deg)}
+.gnb.open .burger span:nth-child(2){opacity:0}
+.gnb.open .burger span:nth-child(3){top:20px;transform:rotate(-45deg)}
+
+/* 이미지 잘라 쓰기: 첨부 일러스트의 일부분을 보여줍니다 */
+.crop{--iw:2752;--ih:1536;width:100%;aspect-ratio:var(--w)/var(--h);background-image:url('hero.jpg');background-repeat:no-repeat;background-size:calc(var(--iw)/var(--w)*100%) auto;background-position:calc(var(--x)/(var(--iw) - var(--w))*100%) calc(var(--y)/(var(--ih) - var(--h))*100%);background-color:var(--sea-pale)}
+.crop--girl{--x:833;--y:246;--w:555;--h:748}
+.crop--boy{--x:1421;--y:203;--w:555;--h:748}
+.crop--girlface{--x:1004;--y:288;--w:352;--h:352}
+.crop--boyface{--x:1496;--y:171;--w:363;--h:363}
+.crop--cut1{--x:0;--y:250;--w:1000;--h:750}
+.crop--cut2{--x:780;--y:190;--w:1200;--h:900}
+.crop--cut3{--x:107;--y:861;--w:900;--h:675}
+
+/* 1. 히어로 */
+.hero{padding:calc(var(--gnb-h) + 48px) 0 0;background:linear-gradient(180deg,#ff8f86 0%,#ffb08a 45%,#ffd98a 100%);overflow:hidden}
+.hero__in{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;min-height:calc(100vh - var(--gnb-h) - 100px)}
+.brand-big{font-family:var(--font-title);font-size:clamp(56px,8vw,96px);line-height:1;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink);margin-bottom:6px;display:flex;flex-wrap:wrap}
+.brand-big span{display:inline-block}
+.brand-big span:nth-child(1){transform:rotate(-7deg) translateY(4px)}
+.brand-big span:nth-child(2){transform:rotate(5deg) translateY(-6px);color:var(--sun)}
+.brand-big span:nth-child(3){transform:rotate(-4deg) translateY(8px)}
+.brand-big span:nth-child(4){transform:rotate(8deg) translateY(-4px);color:var(--sun)}
+.brand-en{font-family:var(--font-title);letter-spacing:.35em;font-size:15px;margin-bottom:22px;opacity:.9}
+.hero h1{font-size:clamp(26px,3.2vw,38px);margin-bottom:16px}
+.hero__sub{font-size:19px;margin-bottom:28px;max-width:30em}
+.hero__btns{display:flex;flex-wrap:wrap;gap:14px}
+.hero__note{margin-top:18px;font-size:15px;opacity:.85}
+.hero__art{margin:0;position:relative}
+.hero__art img{width:100%;height:auto;border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);background:var(--sea-pale);animation:bob 4s ease-in-out infinite;aspect-ratio:2752/1536;object-fit:cover}
+.scroll-hint{display:block;text-align:center;font-size:14px;padding:18px 0 4px;animation:bounce 1.6s ease-in-out infinite}
+.wave{display:block;width:100%;height:70px;margin-bottom:-1px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-10px) rotate(.6deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+/* 2. 게임 소개 */
+.intro{background:var(--cream)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 24px;text-align:center}
+.card__icon{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;border:3px solid var(--ink);border-radius:50%;background:var(--sun);font-size:42px}
+.card:nth-child(2) .card__icon{background:var(--sea-pale)}
+.card:nth-child(3) .card__icon{background:#ffd3cc}
+.card h3{font-size:24px;margin-bottom:8px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:40px 0}
+.fact{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--sand);border:3px solid var(--ink);border-radius:18px}
+.fact__icon{font-size:28px}
+.fact small{display:block;font-size:13px;opacity:.7;line-height:1.2}
+.fact b{font-family:var(--font-title);font-weight:400;font-size:18px}
+.center{text-align:center}
+
+/* 3. 역할 분담 */
+.roles{background:linear-gradient(180deg,var(--cream) 0%,var(--sea-pale) 100%)}
+.roles__grid{display:grid;grid-template-columns:1fr minmax(180px,.55fr) 1fr;gap:28px;align-items:center}
+.role{background:#fff;border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;text-align:center}
+.role .crop{border:3px solid var(--ink);border-radius:16px;margin-bottom:14px;max-width:300px;margin-inline:auto}
+.role__tag{display:inline-block;font-family:var(--font-title);font-size:14px;background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 12px;margin-bottom:6px}
+.role:last-child .role__tag{background:var(--sea)}
+.role h3{font-size:24px;margin-bottom:6px}
+.talk{display:flex;flex-direction:column;gap:16px}
+.bubble-t{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;font-size:15px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.bubble-t::after{content:"";position:absolute;bottom:-12px;left:50%;width:16px;height:16px;background:#fff;border:3px solid var(--ink);border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
+.bubble-t:nth-child(2){background:var(--sun)}
+.bubble-t:nth-child(2)::after{background:var(--sun)}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px}
+.phone{max-width:240px;margin-inline:auto;width:100%}
+.phone__body{padding:12px 10px 18px;background:var(--ink);border-radius:32px;box-shadow:0 8px 0 rgba(74,44,26,.35)}
+.phone__body .imgslot{min-height:300px;border-radius:22px;border-color:#fff;border-width:2px;background:#fff0c9}
+.phone__body .imgslot img{border-radius:20px}
+.phone figcaption{text-align:center;margin-top:12px;font-size:15px}
+
+/* 4. 핵심 장치 */
+.core{background:var(--sea-pale);padding-top:80px;padding-bottom:0}
+.core__grid{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:start}
+.demo{background:#fff;border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.demo__hud{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px;font-family:var(--font-title);font-size:18px}
+.demo__hud b{font-weight:400;font-size:24px;color:var(--coral)}
+.demo__stage{position:relative;height:330px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#ff9d8a 0%,#ffcf97 38%,#ffe9b8 52%,#7ad3f0 52.2%,#38c0ea 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sun{position:absolute;left:50%;top:92px;width:110px;height:110px;margin-left:-55px;border-radius:50%;background:#fff3b8;opacity:.9;filter:blur(1px)}
+.palm{position:absolute;top:16px;font-size:54px;opacity:.95}
+.palm--l{left:12px}.palm--r{right:12px;transform:scaleX(-1)}
+.deco{position:absolute;font-size:40px;animation:float 3.2s ease-in-out infinite}
+.deco--shark{left:6%;bottom:14px}
+.deco--jelly{right:8%;bottom:20px;animation-delay:-1.4s}
+.deco--jelly2{left:38%;bottom:6px;font-size:30px;animation-delay:-2.2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.sea-line{position:absolute;left:-5%;right:-5%;bottom:0;height:92px;background:radial-gradient(circle at 20px 0,#8fe0f7 18px,transparent 19px) 0 0/40px 30px repeat-x}
+.board-wrap{position:absolute;left:50%;top:200px;width:min(78%,440px);height:30px;transform:translateX(-50%)}
+.board{position:absolute;inset:0;transition:none;will-change:transform}
+.board__deck{position:absolute;inset:0;border:3px solid var(--ink);border-radius:999px;background:linear-gradient(90deg,#ff8a7a,#ffd98a 45%,#7ad3a0 75%,#38c0ea)}
+.badge{position:absolute;bottom:34px;width:56px;border:3px solid var(--ink);border-radius:50%;overflow:hidden;background:#fff}
+.badge--l{left:2px}.badge--r{right:2px}
+.coco{position:absolute;bottom:26px;width:74px;height:74px;margin-left:0;transform:translateX(-50%);will-change:transform,left}
+.coco svg{width:100%;height:100%;overflow:visible}
+.coco .m,.coco .sweat,.coco .tears{display:none}
+.coco.calm .m-calm,.coco.worry .m-worry,.coco.panic .m-panic{display:block}
+.coco.worry .sweat,.coco.panic .sweat,.coco.panic .tears,.coco.fallen .tears{display:block}
+.coco.fallen .m-panic{display:block}
+.coco.fallen .m-calm,.coco.fallen .m-worry{display:none}
+.pop{position:absolute;z-index:3;padding:6px 16px;border:3px solid var(--ink);border-radius:18px;background:#fff;font-family:var(--font-title);font-size:26px;animation:pop .45s cubic-bezier(.3,1.8,.5,1) both;box-shadow:0 4px 0 var(--ink)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.overlay{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,250,240,.82);text-align:center;padding:16px}
+.overlay[hidden]{display:none}
+.overlay h3{font-size:28px}
+.overlay p{font-size:16px}
+.demo__ctrl{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 0 4px}
+.pad{width:84px;height:62px;border:3px solid var(--ink);border-radius:20px;background:var(--sun);font-family:var(--font-title);font-size:30px;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--ink);touch-action:none;transition:transform .08s,box-shadow .08s;user-select:none;-webkit-user-select:none}
+.pad.on,.pad:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);background:var(--coral);color:#fff}
+.tiltbtn{min-height:62px;padding:0 16px;border:3px solid var(--ink);border-radius:20px;background:#fff;font-family:var(--font-title);font-size:15px;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+.tiltbtn[hidden]{display:none}
+.demo__hint{text-align:center;font-size:14px;opacity:.8;padding:6px 4px 2px}
+.core__list{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:n}
+.core__list li{counter-increment:n;position:relative;padding:18px 20px 18px 74px;background:#fff;border:3px solid var(--ink);border-radius:var(--radius);box-shadow:0 4px 0 var(--ink)}
+.core__list li::before{content:counter(n);position:absolute;left:18px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:3px solid var(--ink);border-radius:50%;background:var(--coral);color:#fff;font-family:var(--font-title);font-size:20px}
+.core__list h3{font-size:21px;margin-bottom:2px}
+.core__list p{font-size:15.5px}
+.fall{margin-top:36px;max-width:420px}
+.fall__cap{position:relative}
+.fall .imgslot{min-height:200px}
+.fall .pop{position:static;display:inline-block;margin-top:12px;animation:none;font-size:22px}
+.core .wave{margin-top:70px}
+
+/* 5. 스토리보드 */
+.story{background:var(--sand)}
+.cuts{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.cut{margin:0;background:#fff;border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.cut__num{position:absolute;left:10px;top:10px;z-index:2;display:grid;place-items:center;width:36px;height:36px;border:3px solid var(--ink);border-radius:50%;background:var(--sun);font-family:var(--font-title);font-size:18px}
+.cut__art{border-bottom:3px solid var(--ink);aspect-ratio:4/3;overflow:hidden;background:var(--sea-pale)}
+.cut__art .crop{height:100%;aspect-ratio:4/3}
+.cut__art .imgslot{height:100%;border:0;border-radius:0;min-height:0}
+.cut figcaption{padding:14px 16px 18px}
+.cut h3{font-size:21px;margin-bottom:4px}
+.cut p{font-size:15px}
+
+/* 6. 지원 환경 */
+.support{background:linear-gradient(180deg,var(--sand) 0%,#ffd7bd 100%);padding-bottom:0}
+.support__grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.duo{display:flex;justify-content:center;gap:0}
+.mini-phone{width:170px;padding:10px 8px 14px;background:var(--ink);border-radius:30px;box-shadow:0 8px 0 rgba(74,44,26,.3)}
+.mini-phone .crop{border-radius:22px;aspect-ratio:3/4.4;background-size:cover}
+.mini-phone:nth-child(1){transform:rotate(-8deg) translateX(14px)}
+.mini-phone:nth-child(2){transform:rotate(7deg) translateX(-14px) translateY(18px)}
+.mini-phone .crop--girl{background-size:auto 112%;background-position:46% 8%}
+.mini-phone .crop--boy{background-size:auto 112%;background-position:54% 8%}
+.support h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:14px}
+.support__info{display:flex;gap:20px;align-items:center;margin:24px 0;flex-wrap:wrap}
+.qr{width:170px}
+.qr .imgslot{min-height:170px;aspect-ratio:1;background:#fff0c9;border-radius:18px}
+.qr small{display:block;text-align:center;font-size:13px;margin-top:6px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;background:#fff;border:3px solid var(--ink);border-radius:16px;font-size:15px;margin-bottom:24px}
+.support .wave{margin-top:70px}
+
+/* 7. 푸터 */
+.footer{background:var(--ink);color:#fff3e0;padding:56px 0 40px}
+.footer__top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap}
+.footer .logo__txt{font-size:34px;-webkit-text-stroke:6px #2a170c}
+.footer__team{margin-top:10px;max-width:22em;font-size:15px}
+.footer__links{display:flex;flex-direction:column;gap:10px;font-size:16px}
+.footer__links a{text-decoration:none;border-bottom:2px dotted rgba(255,243,224,.5);width:fit-content}
+.footer__links a:hover{color:var(--sun)}
+.footer .ph{background:#fff0c9}
+.footer__copy{margin-top:36px;padding-top:20px;border-top:2px dashed rgba(255,243,224,.3);font-size:13.5px;opacity:.85}
+.totop{position:fixed;right:20px;bottom:20px;z-index:40;width:52px;height:52px;border-radius:50%;padding:0;font-size:22px;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* 안내 토스트 */
+.toast{position:fixed;left:50%;bottom:32px;z-index:80;transform:translate(-50%,30px);opacity:0;max-width:calc(100% - 32px);padding:12px 20px;border:3px solid var(--ink);border-radius:16px;background:var(--sun);font-size:15px;box-shadow:0 4px 0 var(--ink);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 스크롤 등장 */
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.js .reveal.in{opacity:1;transform:none}
+
+/* 태블릿 */
+@media (max-width:1023px){
+  .hero__in{grid-template-columns:1fr;text-align:center;min-height:0;padding-bottom:20px}
+  .hero__sub{margin-inline:auto}
+  .hero__btns{justify-content:center}
+  .brand-big{justify-content:center}
+  .core__grid{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .cuts{grid-template-columns:repeat(2,1fr)}
+  .support__grid{grid-template-columns:1fr;gap:40px}
+  .support__text{text-align:center}
+  .support__info{justify-content:center}
+}
+
+/* 모바일 */
+@media (max-width:767px){
+  body{font-size:16px}
+  .sec{padding:64px 0 90px}
+  .menu{position:absolute;left:0;right:0;top:var(--gnb-h);flex-direction:column;gap:0;padding:8px 16px 16px;background:var(--cream);border-bottom:3px solid var(--ink);display:none}
+  .gnb.open .menu{display:flex}
+  .menu a{padding:12px 8px;font-size:19px}
+  .gnb .btn--sm{display:none}
+  .burger{display:block}
+  .cards{grid-template-columns:1fr}
+  .roles__grid{grid-template-columns:1fr}
+  .talk{flex-direction:row;gap:12px}
+  .talk .bubble-t{flex:1;font-size:14px}
+  .phones{grid-template-columns:1fr 1fr;gap:14px}
+  .phone__body .imgslot{min-height:220px}
+  .cuts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:4px 4px 20px;margin-inline:-20px;padding-inline:20px}
+  .cut{flex:0 0 78%;scroll-snap-align:center}
+  .demo__stage{height:300px}
+  .board-wrap{top:184px}
+  .pad{width:76px}
+  .duo{transform:scale(.9)}
+  .footer__top{flex-direction:column}
+}
+@media (max-width:420px){
+  .facts{grid-template-columns:1fr}
+  .logo__txt{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- 상단 메뉴 -->
+<header class="gnb" id="gnb">
+  <div class="gnb__in">
+    <a class="logo" href="#hero" aria-label="언발란스 첫 화면으로">
+      <span class="logo__coco" aria-hidden="true">🥥</span>
+      <span class="logo__txt">언발란스</span>
+    </a>
+    <nav class="menu" id="menu" aria-label="주요 메뉴">
+      <a href="#intro">게임 소개</a>
+      <a href="#roles">역할 분담</a>
+      <a href="#core">핵심 장치</a>
+      <a href="#story">스토리보드</a>
+      <a href="#support">지원 환경</a>
+    </nav>
+    <a class="btn btn--sm" href="#support">폰으로 해보기</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+
+<!-- 화면 1. 히어로 -->
+<section class="hero" id="hero">
+  <div class="wrap hero__in">
+    <div class="hero__text">
+      <div class="brand-big" aria-label="언발란스"><span>언</span><span>발</span><span>란</span><span>스</span></div>
+      <div class="brand-en">UNBALANCE</div>
+      <h1>떨어뜨리면 안 돼,<br>우리 둘이 서핑 중이잖아</h1>
+      <p class="hero__sub">연인 둘이 각자의 폰을 기울여 코코넛을 지키며 하와이 바다를 달리는 협동 서핑 게임이에요.</p>
+      <div class="hero__btns">
+        <a class="btn" href="#support">폰으로 해보기</a>
+        <a class="btn btn--sub" href="#intro">게임 소개 보기</a>
+      </div>
+      <p class="hero__note">폰에서 열면 직접 기울여볼 수 있어요. PC에서는 아래 체험 화면의 ← → 버튼을 눌러보세요.</p>
+    </div>
+    <figure class="hero__art">
+      <img src="hero.jpg" width="2752" height="1536" alt="하와이 해변에서 연인이 서핑보드에 올라 땀 흘리는 코코넛을 함께 들고 있고, 주변에 귀여운 상어와 해파리가 있는 일러스트">
+    </figure>
+  </div>
+  <span class="scroll-hint" aria-hidden="true">아래로 내려보세요</span>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 C 180 0 360 70 540 35 S 900 0 1080 35 S 1320 60 1440 30 V70 H0Z" fill="#fffaf0"/></svg>
+</section>
+
+<!-- 화면 2. 게임 소개 -->
+<section class="sec intro" id="intro">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <span class="tag">게임 소개</span>
+      <h2>둘이 같이 코코넛을 들고 서핑해요</h2>
+      <p>연인 둘이 폰을 기울여 균형을 잡고, 바다의 장애물을 피해 얼마나 오래 버티는지 도전해요.</p>
+    </div>
+    <div class="cards reveal">
+      <article class="card">
+        <div class="card__icon" aria-hidden="true">🤝</div>
+        <h3>2인 협동</h3>
+        <p>혼자서는 못 해요. 서로 말해주고 맞춰줘야 해요.</p>
+      </article>
+      <article class="card">
+        <div class="card__icon" aria-hidden="true">📱</div>
+        <h3>폰 기울이기</h3>
+        <p>폰을 기울이면 코코넛이 데굴데굴 굴러가요.</p>
+      </article>
+      <article class="card">
+        <div class="card__icon" aria-hidden="true">🌴</div>
+        <h3>모바일 전용</h3>
+        <p>각자 폰으로 접속해서 같이 즐겨요.</p>
+      </article>
+    </div>
+    <div class="facts reveal">
+      <div class="fact"><span class="fact__icon" aria-hidden="true">👫</span><div><small>인원</small><b>2인</b></div></div>
+      <div class="fact"><span class="fact__icon" aria-hidden="true">🥥</span><div><small>방식</small><b>폰 기울이기</b></div></div>
+      <div class="fact"><span class="fact__icon" aria-hidden="true">⏱️</span><div><small>한 판 시간</small><b><span class="ph" data-slot="K" data-type="text">{{K}}</span></b></div></div>
+      <div class="fact"><span class="fact__icon" aria-hidden="true">📲</span><div><small>환경</small><b>모바일 전용</b></div></div>
+    </div>
+    <div class="center"><a class="btn btn--sea" href="#roles">역할 분담 보기</a></div>
+  </div>
+</section>
+
+<!-- 화면 3. 역할 분담 -->
+<section class="sec roles" id="roles">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <span class="tag">역할 분담</span>
+      <h2>둘이 같이 해야 해요</h2>
+      <p>한 사람이 말하고, 한 사람이 맞춰요. 호흡이 안 맞으면 코코넛이 풍덩!</p>
+    </div>
+    <div class="roles__grid reveal">
+      <article class="role">
+        <div class="crop crop--girl" role="img" aria-label="서핑하는 여자 캐릭터"></div>
+        <span class="role__tag">플레이어 1</span>
+        <h3><span class="ph" data-slot="E" data-type="text">{{E}}</span></h3>
+        <p><span class="ph" data-slot="F" data-type="text">{{F}}</span></p>
+      </article>
+      <div class="talk" aria-label="대화 예시">
+        <div class="bubble-t">"앞에 해파리! 왼쪽으로!"</div>
+        <div class="bubble-t">"알았어, 천천히 기울여볼게!"</div>
+      </div>
+      <article class="role">
+        <div class="crop crop--boy" role="img" aria-label="서핑하는 남자 캐릭터"></div>
+        <span class="role__tag">플레이어 2</span>
+        <h3><span class="ph" data-slot="G" data-type="text">{{G}}</span></h3>
+        <p><span class="ph" data-slot="H" data-type="text">{{H}}</span></p>
+      </article>
+    </div>
+    <div class="phones reveal">
+      <figure class="phone" style="margin:0 auto">
+        <div class="phone__body"><div class="imgslot" data-slot="I" data-type="img" data-alt="플레이어 1의 폰 화면"><span class="ph">{{I}}</span><span>플레이어 1 폰 화면 이미지</span></div></div>
+        <figcaption>플레이어 1의 화면</figcaption>
+      </figure>
+      <figure class="phone" style="margin:0 auto">
+        <div class="phone__body"><div class="imgslot" data-slot="J" data-type="img" data-alt="플레이어 2의 폰 화면"><span class="ph">{{J}}</span><span>플레이어 2 폰 화면 이미지</span></div></div>
+        <figcaption>플레이어 2의 화면</figcaption>
+      </figure>
+    </div>
+    <div class="center" style="margin-top:48px"><a class="btn btn--sea" href="#core">핵심 장치 보기</a></div>
+  </div>
+</section>
+
+<!-- 화면 4. 핵심 장치 -->
+<section class="sec core" id="core">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <span class="tag">핵심 장치</span>
+      <h2>아슬아슬 코코넛과 바다 친구들</h2>
+      <p>직접 해보세요! 코코넛이 떨어지지 않게 보드를 기울여 균형을 잡아요.</p>
+    </div>
+    <div class="core__grid">
+      <div class="demo reveal" id="demo">
+        <div class="demo__hud">
+          <span>버틴 시간 <b id="tNow">0.0</b>초</span>
+          <span>최고 <b id="tBest">0.0</b>초</span>
+        </div>
+        <div class="demo__stage" id="stage">
+          <div class="sun" aria-hidden="true"></div>
+          <span class="palm palm--l" aria-hidden="true">🌴</span>
+          <span class="palm palm--r" aria-hidden="true">🌴</span>
+          <span class="deco deco--shark" aria-hidden="true">🦈</span>
+          <span class="deco deco--jelly" aria-hidden="true">🪼</span>
+          <span class="deco deco--jelly2" aria-hidden="true">🪼</span>
+          <div class="sea-line" aria-hidden="true"></div>
+          <div class="board-wrap" id="boardWrap">
+            <div class="board" id="board">
+              <div class="board__deck"></div>
+              <div class="badge badge--l"><div class="crop crop--girlface"></div></div>
+              <div class="badge badge--r"><div class="crop crop--boyface"></div></div>
+              <div class="coco calm" id="coco" aria-label="표정이 바뀌는 코코넛">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <ellipse cx="50" cy="53" rx="40" ry="42" fill="#8a5530" stroke="#3b2314" stroke-width="4"/>
+                  <ellipse cx="36" cy="30" rx="13" ry="7" fill="#b07445" opacity=".75"/>
+                  <circle cx="40" cy="17" r="2.4" fill="#3b2314"/><circle cx="50" cy="14" r="2.4" fill="#3b2314"/><circle cx="60" cy="17" r="2.4" fill="#3b2314"/>
+                  <circle cx="36" cy="48" r="9.5" fill="#fff" stroke="#3b2314" stroke-width="2.5"/>
+                  <circle cx="64" cy="48" r="9.5" fill="#fff" stroke="#3b2314" stroke-width="2.5"/>
+                  <circle class="pupil" cx="37" cy="49" r="4.2" fill="#3b2314"/>
+                  <circle class="pupil" cx="65" cy="49" r="4.2" fill="#3b2314"/>
+                  <path class="m m-calm" d="M40 68 Q50 78 60 68" fill="none" stroke="#3b2314" stroke-width="3.6" stroke-linecap="round"/>
+                  <path class="m m-worry" d="M40 73 Q50 66 60 73" fill="none" stroke="#3b2314" stroke-width="3.6" stroke-linecap="round"/>
+                  <path class="m m-panic" d="M41 75 Q50 60 59 75 Z" fill="#c2574b" stroke="#3b2314" stroke-width="3.2" stroke-linejoin="round"/>
+                  <path class="sweat" d="M80 28 Q86 38 80 43 Q74 38 80 28Z" fill="#7fd6f5" stroke="#3b2314" stroke-width="2.2"/>
+                  <g class="tears" fill="#7fd6f5" stroke="#3b2314" stroke-width="1.8">
+                    <path d="M30 60 Q27 68 31 70 Q35 68 30 60Z"/><path d="M70 60 Q67 68 71 70 Q75 68 70 60Z"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="pop" id="fallPop" hidden>퐁!</div>
+          <div class="overlay" id="overlay">
+            <h3 id="ovTitle">준비됐나요?</h3>
+            <p id="ovText">코코넛이 보드 끝으로 굴러가면 떨어져요.<br>반대쪽으로 기울여서 지켜주세요!</p>
+            <button class="btn" id="btnStart" type="button">시작하기</button>
+          </div>
+        </div>
+        <div class="demo__ctrl">
+          <button class="pad" id="btnLeft" type="button" aria-label="왼쪽으로 기울이기">←</button>
+          <button class="tiltbtn" id="btnTilt" type="button" hidden>폰 기울기 켜기</button>
+          <button class="pad" id="btnRight" type="button" aria-label="오른쪽으로 기울이기">→</button>
+        </div>
+        <p class="demo__hint" id="demoHint">← → 버튼이나 키보드 방향키로 보드를 기울여요. 폰에서는 직접 기울여도 돼요.</p>
+      </div>
+
+      <div class="reveal">
+        <ol class="core__list">
+          <li><h3>구르는 코코넛</h3><p>폰을 기울이면 코코넛이 그쪽으로 굴러가요. 둘이 힘을 맞춰야 균형이 잡혀요.</p></li>
+          <li><h3>바다 위 장애물</h3><p>상어와 해파리가 나타나요. 서로 말해주며 함께 피해요.</p></li>
+          <li><h3>버틴 시간 기록</h3><p>코코넛이 떨어지면 끝! 얼마나 오래 버텼는지가 기록이 돼요.</p></li>
+        </ol>
+        <figure class="fall" style="margin-top:36px">
+          <div class="imgslot" data-slot="N" data-type="img" data-alt="코코넛이 떨어지는 장면"><span class="ph">{{N}}</span><span>코코넛 낙하 장면 이미지</span></div>
+          <span class="pop">퐁! 다시 해볼까?</span>
+        </figure>
+      </div>
+    </div>
+    <div class="center" style="margin-top:56px"><a class="btn btn--sea" href="#story">스토리보드 보기</a></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 C 200 70 380 0 560 35 S 920 70 1100 35 S 1340 10 1440 40 V70 H0Z" fill="#fff4dc"/></svg>
+</section>
+
+<!-- 화면 5. 스토리보드 -->
+<section class="sec story" id="story">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <span class="tag">스토리보드</span>
+      <h2>이렇게 플레이해요</h2>
+      <p>출발해서 서핑하고, 장애물을 피하고, 기록을 남겨요.</p>
+    </div>
+    <div class="cuts reveal">
+      <figure class="cut">
+        <span class="cut__num">1</span>
+        <div class="cut__art"><div class="crop crop--cut1" role="img" aria-label="펍과 사람들이 있는 하와이 해변"></div></div>
+        <figcaption><h3>출발</h3><p>파도 앞에서 코코넛을 같이 들어요.</p></figcaption>
+      </figure>
+      <figure class="cut">
+        <span class="cut__num">2</span>
+        <div class="cut__art"><div class="crop crop--cut2" role="img" aria-label="서핑보드 위에서 코코넛을 함께 든 연인"></div></div>
+        <figcaption><h3>서핑</h3><p>폰을 기울여 균형을 잡아요.</p></figcaption>
+      </figure>
+      <figure class="cut">
+        <span class="cut__num">3</span>
+        <div class="cut__art"><div class="crop crop--cut3" role="img" aria-label="바다 위의 상어와 해파리"></div></div>
+        <figcaption><h3>장애물</h3><p>서로 말해주며 함께 피해요.</p></figcaption>
+      </figure>
+      <figure class="cut">
+        <span class="cut__num">4</span>
+        <div class="cut__art"><div class="imgslot" data-slot="O" data-type="img" data-alt="코코넛이 떨어지고 기록이 남는 장면"><span class="ph">{{O}}</span><span>컷 4 이미지</span></div></div>
+        <figcaption><h3>낙하와 기록</h3><p>떨어지면 끝, 버틴 시간이 기록돼요.</p></figcaption>
+      </figure>
+    </div>
+    <div class="center" style="margin-top:48px"><a class="btn btn--sea" href="#support">지원 환경 보기</a></div>
+  </div>
+</section>
+
+<!-- 화면 6. 지원 환경 -->
+<section class="sec support" id="support">
+  <div class="wrap support__grid">
+    <div class="duo reveal" aria-hidden="true">
+      <div class="mini-phone"><div class="crop crop--girl"></div></div>
+      <div class="mini-phone"><div class="crop crop--boy"></div></div>
+    </div>
+    <div class="support__text reveal">
+      <span class="tag">지원 환경</span>
+      <h2>폰으로 같이 해요</h2>
+      <p>언발란스는 모바일 전용 게임이에요. 두 사람이 각자의 폰으로 접속해주세요.</p>
+      <div class="support__info">
+        <div class="qr">
+          <div class="imgslot" data-slot="B" data-type="img" data-alt="게임 접속 QR 코드"><span class="ph">{{B}}</span><span>QR 코드</span></div>
+          <small>PC에서 보고 있다면 QR로 폰에서 열어요</small>
+        </div>
+        <a class="btn" href="#support" data-slot="A" data-type="href" data-name="게임 접속 주소">게임 열기 <span class="ph">{{A}}</span></a>
+      </div>
+      <div class="note"><span aria-hidden="true">🍎</span><p>아이폰은 처음에 기울기 센서 허용을 물어봐요. 허용해야 폰을 기울여 플레이할 수 있어요.</p></div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 220 0 420 70 640 35 S 1000 5 1200 40 S 1380 55 1440 35 V70 H0Z" fill="#4a2c1a"/></svg>
+</section>
+
+</main>
+
+<!-- 화면 7. 푸터 -->
+<footer class="footer" id="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div>
+        <a class="logo" href="#hero" aria-label="맨 위로"><span class="logo__coco" aria-hidden="true">🥥</span><span class="logo__txt">언발란스</span></a>
+        <p class="footer__team"><span class="ph" data-slot="L" data-type="text">{{L}}</span></p>
+      </div>
+      <div class="footer__links">
+        <a href="#support" data-slot="C" data-type="href" data-name="SNS 주소">SNS <span class="ph">{{C}}</span></a>
+        <a href="#footer" data-slot="D" data-type="mailto" data-name="이메일 주소">이메일 <span class="ph">{{D}}</span></a>
+        <a href="#hero">맨 위로</a>
+      </div>
+    </div>
+    <p class="footer__copy">© <span class="ph" data-slot="M" data-type="text">{{M}}</span>. All rights reserved.</p>
+  </div>
+</footer>
+
+<a class="btn totop" id="toTop" href="#hero" aria-label="맨 위로">↑</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ------------------------------------------------------------
+   비어 있는 내용 채우기
+   null 로 둔 항목은 화면에 {{A}} 처럼 표시됩니다.
+   값(문자열)을 넣으면 해당 위치가 자동으로 바뀝니다.
+   예)  A: "https://example.com/play"   B: "images/qr.png"
+------------------------------------------------------------ */
+const SLOTS = {
+  A: null, // 게임 접속 주소 (URL)
+  B: null, // QR 코드 이미지 경로
+  C: null, // SNS 주소 (URL)
+  D: null, // 문의 이메일 주소
+  E: null, // 플레이어 1 역할 이름
+  F: null, // 플레이어 1 역할 설명
+  G: null, // 플레이어 2 역할 이름
+  H: null, // 플레이어 2 역할 설명
+  I: null, // 플레이어 1 폰 화면 이미지 경로
+  J: null, // 플레이어 2 폰 화면 이미지 경로
+  K: null, // 한 판 시간 표기
+  L: null, // 팀 한 줄 소개
+  M: null, // 팀(저작권자) 이름
+  N: null, // 코코넛 낙하 장면 이미지 경로
+  O: null  // 스토리보드 컷 4 이미지 경로
+};
+</script>
+<script>
+(function(){
+  'use strict';
+  document.documentElement.classList.add('js');
+  var $ = function(s,r){return (r||document).querySelector(s)};
+  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var clamp = function(v,a,b){return Math.max(a,Math.min(b,v))};
+
+  /* ---------- 안내 토스트 ---------- */
+  var toastEl = $('#toast'), toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){toastEl.classList.remove('show')}, 2600);
+  }
+
+  /* ---------- 비어 있는 내용 채우기 ---------- */
+  $$('[data-slot]').forEach(function(el){
+    var key = el.getAttribute('data-slot');
+    var type = el.getAttribute('data-type') || 'text';
+    var val = (window.SLOTS || SLOTS)[key];
+    var empty = (val === null || val === undefined || val === '');
+    if(empty){
+      if(type === 'href' || type === 'mailto'){
+        el.addEventListener('click', function(e){
+          e.preventDefault();
+          toast((el.getAttribute('data-name') || '내용') + ' {{' + key + '}} 를 먼저 채워주세요');
+        });
+      }
+      return;
+    }
+    if(type === 'text'){
+      el.textContent = val; el.classList.remove('ph');
+    } else if(type === 'href'){
+      el.href = val; el.target = '_blank'; el.rel = 'noopener';
+      var p1 = $('.ph', el); if(p1) p1.remove();
+    } else if(type === 'mailto'){
+      el.href = 'mailto:' + val;
+      var p2 = $('.ph', el); if(p2){ p2.textContent = val; p2.classList.remove('ph'); }
+    } else if(type === 'img'){
+      var img = new Image();
+      img.src = val; img.alt = el.getAttribute('data-alt') || '';
+      el.classList.remove('imgslot'); el.textContent = ''; el.appendChild(img);
+    }
+  });
+
+  /* ---------- 상단 메뉴 ---------- */
+  var gnb = $('#gnb'), burger = $('#burger');
+  function setMenu(open){
+    gnb.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  }
+  burger.addEventListener('click', function(){ setMenu(!gnb.classList.contains('open')); });
+  $$('#menu a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
+
+  /* ---------- 맨 위로 버튼, 등장 효과 ---------- */
+  var toTop = $('#toTop');
+  function onScroll(){ toTop.classList.toggle('show', window.scrollY > 600); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  var reveals = $$('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    reveals.forEach(function(r){ io.observe(r); });
+  } else { reveals.forEach(function(r){ r.classList.add('in'); }); }
+
+  /* ---------- 코코넛 체험 (서버 없이 브라우저 안에서만 동작) ---------- */
+  var stage = $('#stage'), board = $('#board'), boardWrap = $('#boardWrap'), coco = $('#coco');
+  var overlay = $('#overlay'), ovTitle = $('#ovTitle'), ovText = $('#ovText'), btnStart = $('#btnStart');
+  var tNowEl = $('#tNow'), tBestEl = $('#tBest'), pop = $('#fallPop'), hint = $('#demoHint');
+  var btnL = $('#btnLeft'), btnR = $('#btnRight'), btnTilt = $('#btnTilt');
+  var pupils = $$('.pupil', coco);
+
+  var running = false, inView = true, raf = 0, last = 0;
+  var t = 0, x = 0, v = 0, tilt = 0, input = 0, devTilt = null, bumpT = 2, best = 0, angle = 0;
+  var keys = {left:false, right:false};
+  var tiltOn = false;
+
+  function setInput(){ input = (keys.right ? 1 : 0) - (keys.left ? 1 : 0); }
+
+  function render(){
+    var half = boardWrap.clientWidth / 2 - 30;
+    board.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+    coco.style.left = (boardWrap.clientWidth / 2 + x * half) + 'px';
+    coco.style.transform = 'translateX(-50%) rotate(' + (-angle).toFixed(2) + 'deg)';
+    var danger = Math.max(Math.abs(x), Math.abs(v) * .6);
+    var cls = danger < .45 ? 'calm' : danger < .75 ? 'worry' : 'panic';
+    coco.className = 'coco ' + cls;
+    var dx = clamp(x * 3, -3, 3);
+    pupils.forEach(function(p){ p.style.transform = 'translateX(' + dx + 'px)'; });
+    tNowEl.textContent = t.toFixed(1);
+  }
+
+  function step(dt){
+    t += dt;
+    var d = Math.min(1, t / 45);
+    if(devTilt !== null){ tilt = devTilt; }
+    else if(input !== 0){ tilt += input * 110 * dt; }
+    else { tilt *= Math.exp(-4 * dt); }
+    tilt = clamp(tilt, -24, 24);
+    var wave = (Math.sin(t * 1.3) * 5 + Math.sin(t * .55 + 1.7) * 7) * (.35 + .9 * d);
+    bumpT -= dt;
+    if(bumpT <= 0){
+      v += (Math.random() < .5 ? -1 : 1) * (.25 + .5 * d);
+      bumpT = 2.2 - 1.2 * d + Math.random() * 1.5;
+    }
+    angle = tilt + wave;
+    v += Math.sin(angle * Math.PI / 180) * 3.4 * dt;
+    v *= Math.exp(-.5 * dt);
+    x += v * dt;
+    if(Math.abs(x) >= 1){ fall(); }
+  }
+
+  function loop(now){
+    if(!running) return;
+    if(!inView || document.hidden){ last = now; raf = requestAnimationFrame(loop); return; }
+    var dt = Math.min(.033, (now - last) / 1000);
+    last = now;
+    step(dt);
+    if(running){ render(); raf = requestAnimationFrame(loop); }
+  }
+
+  function start(){
+    t = 0; x = 0; v = 0; tilt = 0; bumpT = 2; angle = 0;
+    coco.style.transition = ''; coco.style.opacity = '';
+    pop.hidden = true; overlay.hidden = true;
+    render();
+    running = true; last = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+
+  function fall(){
+    running = false;
+    var dir = x > 0 ? 1 : -1;
+    coco.className = 'coco fallen';
+    coco.style.transition = 'transform .8s ease-in, opacity .8s ease-in';
+    coco.style.transform = 'translateX(-50%) translate(' + (dir * 40) + 'px,230px) rotate(' + (dir * 260) + 'deg)';
+    coco.style.opacity = '0';
+    pop.hidden = false;
+    pop.style.left = clamp(50 + dir * 34, 8, 78) + '%';
+    pop.style.top = '110px';
+    var isBest = t > best;
+    if(isBest){ best = t; tBestEl.textContent = best.toFixed(1); }
+    tNowEl.textContent = t.toFixed(1);
+    setTimeout(function(){
+      ovTitle.textContent = isBest ? '새 기록이에요!' : '떨어졌어요!';
+      ovText.innerHTML = '코코넛이 ' + t.toFixed(1) + '초 버텼어요.<br>다시 도전해볼까요?';
+      btnStart.textContent = '다시 해보기';
+      overlay.hidden = false;
+    }, 900);
+  }
+
+  btnStart.addEventListener('click', start);
+
+  function bindPad(btn, side){
+    function on(e){ e.preventDefault(); keys[side] = true; setInput(); btn.classList.add('on'); }
+    function off(){ keys[side] = false; setInput(); btn.classList.remove('on'); }
+    btn.addEventListener('pointerdown', on);
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ btn.addEventListener(ev, off); });
+    btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  }
+  bindPad(btnL, 'left'); bindPad(btnR, 'right');
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if(!running || !inView) return;
+    e.preventDefault();
+    keys[e.key === 'ArrowLeft' ? 'left' : 'right'] = true; setInput();
+    (e.key === 'ArrowLeft' ? btnL : btnR).classList.add('on');
+  });
+  document.addEventListener('keyup', function(e){
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    keys[e.key === 'ArrowLeft' ? 'left' : 'right'] = false; setInput();
+    (e.key === 'ArrowLeft' ? btnL : btnR).classList.remove('on');
+  });
+
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ inView = es[0].isIntersecting; }, {threshold:.2}).observe(stage);
+  }
+
+  /* 폰 기울기: 터치 기기에서만 버튼을 보여줍니다 */
+  var canTilt = ('DeviceOrientationEvent' in window) &&
+    (typeof DeviceOrientationEvent.requestPermission === 'function' ||
+     (window.matchMedia && matchMedia('(pointer:coarse)').matches));
+  if(canTilt){ btnTilt.hidden = false; }
+
+  function onOri(e){
+    if(e.gamma === null || e.gamma === undefined) return;
+    devTilt = clamp(e.gamma * .75, -24, 24);
+  }
+  btnTilt.addEventListener('click', function(){
+    if(tiltOn){
+      window.removeEventListener('deviceorientation', onOri);
+      tiltOn = false; devTilt = null; btnTilt.textContent = '폰 기울기 켜기';
+      hint.textContent = '← → 버튼으로 보드를 기울여요.';
+      return;
+    }
+    function enable(){
+      window.addEventListener('deviceorientation', onOri);
+      tiltOn = true; btnTilt.textContent = '기울기 끄기';
+      hint.textContent = '폰을 좌우로 기울여보세요. 세로 화면에서 가장 잘 동작해요.';
+    }
+    if(typeof DeviceOrientationEvent.requestPermission === 'function'){
+      DeviceOrientationEvent.requestPermission().then(function(r){
+        if(r === 'granted') enable(); else toast('기울기 센서 허용이 필요해요');
+      }).catch(function(){ toast('이 기기에서는 기울기를 쓸 수 없어요'); });
+    } else { enable(); }
+  });
+
+  window.addEventListener('resize', function(){ if(!running) render(); });
+  render();
+})();
+</script>
+</body>
+</html>
